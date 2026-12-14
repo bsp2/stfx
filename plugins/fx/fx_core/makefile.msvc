@@ -1,0 +1,10 @@
+
+include ../../plugin_pre_msvc.mk
+
+# (todo) proper-fix plugin crash
+CFLAGS+= -DSKIP_WAVE_MULTIPLIER
+CXXFLAGS+= -DSKIP_WAVE_MULTIPLIER
+
+include makefile.common
+
+include ../../plugin_post_msvc.mk

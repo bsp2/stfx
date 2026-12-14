@@ -118,6 +118,7 @@ All of this code was written by the author Vincent Falco except where marked.
 #include <algorithm>
 
 
+// #define USE_THROW  defined
 
 //------------------------------------------------------------------------------
 
@@ -185,9 +186,9 @@ namespace Dsp
 
 		v = w = x = a + c*(b - a); d = e = 0.0;
 		fv = fw = fx = f(x);
-		int counter = 0;
+		// int counter = 0;
 	loop:
-		counter++;
+		// counter++;
 		m = 0.5*(a + b);
 		tol = SQRT_DBL_EPSILON*::fabs(x) + epsilon; t2 = 2.0*tol;
 		// Check stopping criteria
@@ -1126,7 +1127,9 @@ bool closeTo(double x, double y, double tolerance) {
 
 void fillStageOneRoot_notNormalized(double * taps, Complex root) {
 	if (!closeTo(root.imag(), 0, smallNumber)) {
+#ifdef USE_THROW
 		throw std::runtime_error("unmatched complex root");
+#endif // USE_THROW
 	}
 
 
@@ -1161,7 +1164,11 @@ void fillStageTwoRoots_notNormalized(double * taps, Complex root1, Complex root2
 	else if ( areConjugates(root1, root2)) {
 	}
 	else
+   {
+#ifdef USE_THROW
 		throw std::runtime_error("unmatched complex roots");
+#endif // USE_THROW
+   }
 
 
 	//  h(z) = root - z  ;will be zero when z == root
@@ -1217,7 +1224,10 @@ int locateMatchingRoot(Roots& roots, int indexThatNeedsMatch, int indexMatchDest
 			return i;
 		}
 	}
+#ifdef USE_THROW
 	throw std::runtime_error("unmatched complex roots c");
+#endif // USE_THROW
+   return 0;
 }
 
 void pairRoots2(Roots& roots) {
@@ -1237,7 +1247,9 @@ void pairRoots2(Roots& roots) {
 			}
 			else if (i >= (num-1)) {
 				// if no more to pair with, we are hosed
+#ifdef USE_THROW
 				throw std::runtime_error("unmatched complex roots b");
+#endif // USE_THROW
 			}
 			else if (areConjugates(root, roots.GetNth(i + 1)) ){
 				// if next root already a match, we are cool
@@ -1329,7 +1341,9 @@ void Layout::Realize_custom( Cascade *cascade )
 
 	int sz = (zeros +1)/2;
 	if (stages != sz) {
-			throw std::runtime_error("realize with mismatched stage count");
+#ifdef USE_THROW
+      throw std::runtime_error("realize with mismatched stage count");
+#endif // USE_THROW
 	}
 	cascade->SetStageCount( stages );
 	
@@ -2486,7 +2500,9 @@ void RootFinder::laguerre( int degree, Complex a[], Complex &x, int &its)
 		else x -= frac[iter/MT]*dx;
 	}
 
+#ifdef USE_THROW
 	throw;
+#endif // USE_THROW
 }
 
 //------------------------------------------------------------------------------

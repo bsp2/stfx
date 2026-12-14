@@ -1,7 +1,8 @@
 TARGET=gm_rng_convolve
 TARGET_DIR := $(TARGET_DIR)/osc
 
-CPPFLAGS +=
+CXXFLAGS +=
 
 ALL_OBJ= \
-	gm_rng_convolve.o
+	gm_rng_convolve.o \
+	main.o

@@ -1,0 +1,33 @@
+
+include ../../plugin_pre_macos.mk
+
+include makefile.common
+
+# (note) test MSVC plugin-crash workaround (no issues on macOS or Linux)
+#CFLAGS+= -DSKIP_WAVE_MULTIPLIER
+#CXXFLAGS+= -DSKIP_WAVE_MULTIPLIER
+
+include ../../plugin_post_macos.mk
+
+# (note) -Oz causes (slight) issues with dly_* plugins (Apple clang version 21.0.0 (clang-2100.0.123.102))
+#          => use -Os
+dly_1.o: dly_1.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_2.o: dly_2.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_flt_2.o: dly_flt_2.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_1_fade.o: dly_1_fade.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_2_fade.o: dly_2_fade.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_flt_2_fade.o: dly_flt_2_fade.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@
+
+dly_flt_2_mod.o: dly_flt_2_mod.cpp
+	$(CXX) $(CXXFLAGS) -Os $(DBGFLAGS) -c $< -o $@

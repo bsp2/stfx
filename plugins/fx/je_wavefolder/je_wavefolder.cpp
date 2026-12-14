@@ -3,21 +3,20 @@
 // ---- author : Julien Eres (adapted for stfx by bsp)
 // ---- legal  : Copyright (c) 2017 Julien Eres
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-// 
+//
 // The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-// 
+//
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-// 
+//
 // ----
 // ---- info   : simple wave folder
 // ----           see <http://smc2017.aalto.fi/media/materials/proceedings/SMC17_p336.pdf>
 // ----
 // ---- created: 07Jun2020
-// ---- changed: 08Jun2020, 01Nov2021
+// ---- changed: 08Jun2020, 01Nov2021, 21Jan2024, 19Sep2024, 11Sep2026
 // ----
 // ----
 // ----
-
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,6 +39,7 @@
 #define PARAM_RI           4
 #define PARAM_DRIVE2       5
 #define NUM_PARAMS         6
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *loc_param_names[NUM_PARAMS] = {
    "Dry / Wet",
    "Drive",
@@ -56,6 +56,7 @@ static float loc_param_resets[NUM_PARAMS] = {
    0.2f,  // RI
    0.79f, // DRIVE2
 };
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 #define MOD_DRYWET  0
 #define MOD_DRIVE1  1
@@ -64,6 +65,7 @@ static float loc_param_resets[NUM_PARAMS] = {
 #define MOD_RI      4
 #define MOD_DRIVE2  5
 #define NUM_MODS    6
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *loc_mod_names[NUM_MODS] = {
    "Dry / Wet",
    "Drive",
@@ -72,6 +74,7 @@ static const char *loc_mod_names[NUM_MODS] = {
    "RI",
    "Out Drive",
 };
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 typedef struct je_wavefolder_info_s {
    st_plugin_info_t base;
@@ -142,7 +145,7 @@ public:
                        ) {
 
       updateResistors(_r, _ri);
-      
+
       float inSmp = _inSmp * _inLvl + _offset*0.5f;
 		float out = (float)(tanh(waveFolder(inSmp)) * _outLvl);
 
@@ -192,6 +195,7 @@ static void ST_PLUGIN_API loc_set_sample_rate(st_plugin_voice_t *_voice,
    voice->sample_rate_inv = 1.0f / _sampleRate;
 }
 
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *ST_PLUGIN_API loc_get_param_name(st_plugin_info_t *_info,
                                                     unsigned int      _paramIdx
                                                     ) {
@@ -205,6 +209,7 @@ static float ST_PLUGIN_API loc_get_param_reset(st_plugin_info_t *_info,
    (void)_info;
    return loc_param_resets[_paramIdx];
 }
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 static float ST_PLUGIN_API loc_get_param_value(st_plugin_shared_t *_shared,
                                                unsigned int        _paramIdx
@@ -221,12 +226,14 @@ static void ST_PLUGIN_API loc_set_param_value(st_plugin_shared_t *_shared,
    shared->params[_paramIdx] = _value;
 }
 
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *ST_PLUGIN_API loc_get_mod_name(st_plugin_info_t *_info,
                                                   unsigned int      _modIdx
                                                   ) {
    (void)_info;
    return loc_mod_names[_modIdx];
 }
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 static void ST_PLUGIN_API loc_note_on(st_plugin_voice_t  *_voice,
                                       int                 _bGlide,
@@ -279,11 +286,11 @@ static void ST_PLUGIN_API loc_prepare_block(st_plugin_voice_t *_voice,
 
    float modR = shared->params[PARAM_R] + voice->mods[MOD_R];
    modR = Dstplugin_clamp(modR, 0.0f, 1.0f);
-   modR = Dstplugin_val_to_range(modR, 10000.0f, 100000.0f);
+   modR = Dstplugin_scale(modR, 10000.0f, 100000.0f);
 
    float modRI = shared->params[PARAM_RI] + voice->mods[MOD_RI];
    modRI = Dstplugin_clamp(modRI, 0.0f, 1.0f);
-   modRI = Dstplugin_val_to_range(modRI, 1000.0f, 10000.0f);
+   modRI = Dstplugin_scale(modRI, 1000.0f, 10000.0f);
 
    float modDrive2 = powf(10.0f, ((shared->params[PARAM_DRIVE2]-0.5f)*2.0f + voice->mods[MOD_DRIVE2])*3.0f);
 
@@ -320,7 +327,7 @@ static void ST_PLUGIN_API loc_prepare_block(st_plugin_voice_t *_voice,
 static void ST_PLUGIN_API loc_process_replace(st_plugin_voice_t  *_voice,
                                               int                 _bMonoIn,
                                               const float        *_samplesIn,
-                                              float              *_samplesOut, 
+                                              float              *_samplesOut,
                                               unsigned int        _numFrames
                                               ) {
    ST_PLUGIN_VOICE_CAST(je_wavefolder_voice_t);
@@ -406,7 +413,9 @@ static st_plugin_shared_t *ST_PLUGIN_API loc_shared_new(st_plugin_info_t *_info)
    {
       memset((void*)ret, 0, sizeof(*ret));
       ret->base.info  = _info;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
       memcpy((void*)ret->params, (void*)loc_param_resets, NUM_PARAMS * sizeof(float));
+#endif // !STFX_SKIP_NAMES_AND_RESETS
    }
    return &ret->base;
 }
@@ -415,7 +424,8 @@ static void ST_PLUGIN_API loc_shared_delete(st_plugin_shared_t *_shared) {
    free((void*)_shared);
 }
 
-static st_plugin_voice_t *ST_PLUGIN_API loc_voice_new(st_plugin_info_t *_info) {
+static st_plugin_voice_t *ST_PLUGIN_API loc_voice_new(st_plugin_info_t *_info, unsigned int _voiceIdx) {
+   (void)_voiceIdx;
    je_wavefolder_voice_t *ret = (je_wavefolder_voice_t *)malloc(sizeof(je_wavefolder_voice_t));
    if(NULL != ret)
    {
@@ -459,11 +469,15 @@ st_plugin_info_t *je_wavefolder_init(void) {
       ret->base.shared_delete    = &loc_shared_delete;
       ret->base.voice_new        = &loc_voice_new;
       ret->base.voice_delete     = &loc_voice_delete;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
       ret->base.get_param_name   = &loc_get_param_name;
       ret->base.get_param_reset  = &loc_get_param_reset;
+#endif // !STFX_SKIP_NAMES_AND_RESETS
       ret->base.get_param_value  = &loc_get_param_value;
       ret->base.set_param_value  = &loc_set_param_value;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
       ret->base.get_mod_name     = &loc_get_mod_name;
+#endif // !STFX_SKIP_NAMES_AND_RESETS
       ret->base.set_sample_rate  = &loc_set_sample_rate;
       ret->base.note_on          = &loc_note_on;
       ret->base.set_mod_value    = &loc_set_mod_value;

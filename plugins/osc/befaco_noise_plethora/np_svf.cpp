@@ -23,7 +23,7 @@
 // ----           (adapted from https://github.com/hemmer/Befaco for 'stfx' plugin API by bsp)
 // ----
 // ---- created: 05Dec2021
-// ---- changed: 06Dec2021
+// ---- changed: 06Dec2021, 21Jan2024, 14Jan2025, 11Sep2026
 // ----
 // ----
 // ----
@@ -49,6 +49,7 @@
 #define PARAM_FREQ_2    6
 #define PARAM_RESO_2    7
 #define NUM_PARAMS      8
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *loc_param_names[NUM_PARAMS] = {
    "Mode 1",
    "Poles 1",
@@ -69,18 +70,21 @@ static float loc_param_resets[NUM_PARAMS] = {
    1.0f,  // Freq 2
    0.0f,  // Reso 2
 };
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 #define MOD_FREQ_1   0
 #define MOD_RESO_1   1
 #define MOD_FREQ_2   2
 #define MOD_RESO_2   3
 #define NUM_MODS     4
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *loc_mod_names[NUM_MODS] = {
    "Freq 1",
    "Reso 1",
    "Freq 2",
    "Reso 2",
 };
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 typedef struct np_svf_info_s {
    st_plugin_info_t base;
@@ -118,6 +122,7 @@ typedef struct np_svf_voice_s {
 
 } np_svf_voice_t;
 
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *ST_PLUGIN_API loc_get_param_name(st_plugin_info_t *_info,
                                                     unsigned int      _paramIdx
                                                     ) {
@@ -131,6 +136,7 @@ static float ST_PLUGIN_API loc_get_param_reset(st_plugin_info_t *_info,
    (void)_info;
    return loc_param_resets[_paramIdx];
 }
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 static float ST_PLUGIN_API loc_get_param_value(st_plugin_shared_t *_shared,
                                                unsigned int        _paramIdx
@@ -147,12 +153,82 @@ static void ST_PLUGIN_API loc_set_param_value(st_plugin_shared_t *_shared,
    shared->params[_paramIdx] = _value;
 }
 
+#ifndef STFX_SKIP_NAMES_AND_RESETS
 static const char *ST_PLUGIN_API loc_get_mod_name(st_plugin_info_t *_info,
                                                   unsigned int      _modIdx
                                                   ) {
    (void)_info;
    return loc_mod_names[_modIdx];
 }
+#endif // !STFX_SKIP_NAMES_AND_RESETS
+
+#ifndef STFX_SKIP_NAMES_AND_RESETS
+static unsigned int ST_PLUGIN_API loc_query_dynamic_param_preset_values(st_plugin_shared_t *_shared,
+                                                                        const unsigned int  _paramIdx,
+                                                                        float              *_retValues,
+                                                                        const unsigned int  _retValuesSize
+                                                                        ) {
+   ST_PLUGIN_SHARED_CAST(np_svf_shared_t);
+   switch(_paramIdx)
+   {
+      default: break;
+      case PARAM_MODE_1:
+      case PARAM_MODE_2:
+         if(NULL != _retValues)
+         {
+            _retValues[0] = 0.0f;  // lp
+            _retValues[1] = 0.34f; // hp
+            _retValues[2] = 0.67f; // bp
+         }
+         return 3u;
+
+      case PARAM_POLES_1:
+      case PARAM_POLES_2:
+         if(NULL != _retValues)
+         {
+            _retValues[0] = 0.0f;  // 2 poles
+            _retValues[1] = 0.5f;  // 4 poles
+         }
+         return 2u;
+   }
+   return 0u;
+}
+#endif // !STFX_SKIP_NAMES_AND_RESETS
+
+#ifndef STFX_SKIP_NAMES_AND_RESETS
+static unsigned int ST_PLUGIN_API loc_query_dynamic_param_preset_name(st_plugin_shared_t *_shared,
+                                                                      const unsigned int  _paramIdx,
+                                                                      const unsigned int  _presetIdx,
+                                                                      char               *_retBuf,
+                                                                      const unsigned int  _retBufSize
+                                                                      ) {
+   ST_PLUGIN_SHARED_CAST(np_svf_shared_t);
+   switch(_paramIdx)
+   {
+      case PARAM_MODE_1:
+      case PARAM_MODE_2:
+         switch(_presetIdx)
+         {
+            default: break;
+            case 0u:  if(NULL != _retBuf) strcpy(_retBuf, "lp"); return 3u;
+            case 1u:  if(NULL != _retBuf) strcpy(_retBuf, "hp"); return 3u;
+            case 2u:  if(NULL != _retBuf) strcpy(_retBuf, "bp"); return 3u;
+         }
+         break;
+
+      case PARAM_POLES_1:
+      case PARAM_POLES_2:
+         switch(_presetIdx)
+         {
+            default: break;
+            case 0u:  if(NULL != _retBuf) strcpy(_retBuf, "12dB"); return 5u;
+            case 1u:  if(NULL != _retBuf) strcpy(_retBuf, "24dB"); return 5u;
+         }
+         break;
+   }
+   return 0u;
+}
+#endif // !STFX_SKIP_NAMES_AND_RESETS
 
 static void ST_PLUGIN_API loc_note_on(st_plugin_voice_t  *_voice,
                                       int                 _bGlide,
@@ -215,7 +291,7 @@ static void ST_PLUGIN_API loc_prepare_block(st_plugin_voice_t *_voice,
 
    float modReso1 = shared->params[PARAM_RESO_1] + voice->mods[MOD_RESO_1];
    modReso1 = Dstplugin_clamp(modReso1, 0.0f, 1.0f);
-   modReso1 = Dstplugin_val_to_range(modReso1, 1, 10);
+   modReso1 = Dstplugin_scale(modReso1, 1, 10);
 
    // Filter 2
    float modMode2 = shared->params[PARAM_MODE_2];
@@ -229,7 +305,7 @@ static void ST_PLUGIN_API loc_prepare_block(st_plugin_voice_t *_voice,
 
    float modReso2 = shared->params[PARAM_RESO_2] + voice->mods[MOD_RESO_2];
    modReso2 = Dstplugin_clamp(modReso2, 0.0f, 1.0f);
-   modReso2 = Dstplugin_val_to_range(modReso2, 1, 10);
+   modReso2 = Dstplugin_scale(modReso2, 1, 10);
 
    if(_numFrames > 0u)
    {
@@ -434,7 +510,9 @@ static st_plugin_shared_t *ST_PLUGIN_API loc_shared_new(st_plugin_info_t *_info)
    {
       memset((void*)ret, 0, sizeof(*ret));
       ret->base.info  = _info;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
       memcpy((void*)ret->params, (void*)loc_param_resets, NUM_PARAMS * sizeof(float));
+#endif // !STFX_SKIP_NAMES_AND_RESETS
    }
    return &ret->base;
 }
@@ -443,7 +521,8 @@ static void ST_PLUGIN_API loc_shared_delete(st_plugin_shared_t *_shared) {
    free((void*)_shared);
 }
 
-static st_plugin_voice_t *ST_PLUGIN_API loc_voice_new(st_plugin_info_t *_info) {
+static st_plugin_voice_t *ST_PLUGIN_API loc_voice_new(st_plugin_info_t *_info, unsigned int _voiceIdx) {
+   (void)_voiceIdx;
    np_svf_voice_t *ret = (np_svf_voice_t *)malloc(sizeof(np_svf_voice_t));
    if(NULL != ret)
    {
@@ -515,20 +594,26 @@ st_plugin_info_t *np_svf_init(void) {
       ret->base.num_params  = NUM_PARAMS;
       ret->base.num_mods    = NUM_MODS;
 
-      ret->base.shared_new       = &loc_shared_new;
-      ret->base.shared_delete    = &loc_shared_delete;
-      ret->base.voice_new        = &loc_voice_new;
-      ret->base.voice_delete     = &loc_voice_delete;
-      ret->base.get_param_name   = &loc_get_param_name;
-      ret->base.get_param_reset  = &loc_get_param_reset;
-      ret->base.get_param_value  = &loc_get_param_value;
-      ret->base.set_param_value  = &loc_set_param_value;
-      ret->base.get_mod_name     = &loc_get_mod_name;
-      ret->base.note_on          = &loc_note_on;
-      ret->base.set_mod_value    = &loc_set_mod_value;
-      ret->base.prepare_block    = &loc_prepare_block;
-      ret->base.process_replace  = &loc_process_replace;
-      ret->base.plugin_exit      = &loc_plugin_exit;
+      ret->base.shared_new                          = &loc_shared_new;
+      ret->base.shared_delete                       = &loc_shared_delete;
+      ret->base.voice_new                           = &loc_voice_new;
+      ret->base.voice_delete                        = &loc_voice_delete;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
+      ret->base.get_param_name                      = &loc_get_param_name;
+      ret->base.get_param_reset                     = &loc_get_param_reset;
+      ret->base.query_dynamic_param_preset_values   = &loc_query_dynamic_param_preset_values;
+      ret->base.query_dynamic_param_preset_name     = &loc_query_dynamic_param_preset_name;
+#endif // !STFX_SKIP_NAMES_AND_RESETS
+      ret->base.get_param_value                     = &loc_get_param_value;
+      ret->base.set_param_value                     = &loc_set_param_value;
+#ifndef STFX_SKIP_NAMES_AND_RESETS
+      ret->base.get_mod_name                        = &loc_get_mod_name;
+#endif // !STFX_SKIP_NAMES_AND_RESETS
+      ret->base.note_on                             = &loc_note_on;
+      ret->base.set_mod_value                       = &loc_set_mod_value;
+      ret->base.prepare_block                       = &loc_prepare_block;
+      ret->base.process_replace                     = &loc_process_replace;
+      ret->base.plugin_exit                         = &loc_plugin_exit;
    }
 
    return &ret->base;

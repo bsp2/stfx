@@ -1,14 +1,17 @@
 
 .cpp.o:
-	$(CC) $(CPPFLAGS) $(OPTFLAGS_PLUGIN) -c $< -Fo"$@"
+	$(CXX) $(CXXFLAGS) $(OPTFLAGS_PLUGIN) -c $< -Fo"$@"
 
 .c.o:
-	$(CC) $(CPPFLAGS) $(OPTFLAGS_PLUGIN) -c $< -Fo"$@"
+	$(CC) $(CXXFLAGS) $(OPTFLAGS_PLUGIN) -c $< -Fo"$@"
 
+
+$(TARGET).dll: $(ALL_OBJ)
+	$(LD) $(LDFLAGS_SIZE) -OUT:"$(TARGET).dll" $(ALL_OBJ) $(EXTRALIBS)
 
 .PHONY: bin
-bin: $(ALL_OBJ)
-	$(LD) $(LDFLAGS_SIZE) -OUT:"$(TARGET).dll" $(ALL_OBJ) $(EXTRALIBS)
+bin: $(TARGET).dll
+	@ls -ld "$(TARGET).dll"
 	@echo "Build finished at `date +%H:%M`."
 
 .PHONY: install
@@ -17,4 +20,4 @@ install:
 
 .PHONY: clean
 clean:
-	$(RM) $(ALL_OBJ)
+	$(RM) $(ALL_OBJ) "$(TARGET).dll" "$(TARGET).map" "$(TARGET).lib" "$(TARGET).exp" "$(TARGET).so"

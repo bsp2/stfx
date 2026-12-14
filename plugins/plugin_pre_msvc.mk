@@ -1,8 +1,23 @@
 
-include ../../../../install_msvc.mk
+include $(TKS_ROOT)/install_msvc.mk
 
 ifeq ($(TARGET_DIR),)
-TARGET_DIR:=/f/Projects/tks-projects/eureka/voice_plugins/
+TARGET_DIR:=$(TKS_ROOT)/tks-projects/apps/eureka/voice_plugins/
 endif
 
-EXTRALIBS += -DLL -MAP 
+ifneq (${STFX_SKIP_MAIN_INIT},)
+CFLAGS   += -DSTFX_SKIP_MAIN_INIT
+CXXFLAGS += -DSTFX_SKIP_MAIN_INIT
+endif
+
+ifneq (${STFX_SKIP_NAMES_AND_RESETS},)
+CFLAGS   += -DSTFX_SKIP_NAMES_AND_RESETS
+CXXFLAGS += -DSTFX_SKIP_NAMES_AND_RESETS
+endif
+
+ifneq (${CYCLE_SKIP_UI},)
+CFLAGS   += -DCYCLE_SKIP_UI
+CXXFLAGS += -DCYCLE_SKIP_UI
+endif
+
+EXTRALIBS += -DLL -MAP

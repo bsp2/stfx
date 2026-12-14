@@ -144,7 +144,15 @@ dlclose(dllHandle);
 
 
 ## Example plugin
-see [fx_example](https://github.com/bsp2/stfx/blob/master/plugins/fx/fx_example/fx_example.c)
+see [fx_core](https://github.com/bsp2/stfx/blob/master/plugins/fx/fx_core/fx_core.c)
+
+
+## Building the plugins/ sub-directory
+
+Download [tks-build.zip](http://tkscript.org/files/current/tks-build.zip) and run the `setenv` script for your system, e.g. `. ./setenv_linux.sh`.
+Change to the plugins dir (`cd plugins`) and build them with `m clean; m bin`.
+
+Alternatively, clone the `https://github.com/bsp2/tks` repo (the plugins are located in the `tksampler/plugins/` subdirectory), build it and run the `Synergy` sequencer and `Eureka` DAW, and / or `synergy_replay/` (a light-weight standalone replay with a "C" API that uses STFX for voice plugins and track effects, see [sr.h](https://github.com/bsp2/tks/blob/main/synergy_replay/sr.h)).
 
 
 ## Status
@@ -152,9 +160,9 @@ see [fx_example](https://github.com/bsp2/stfx/blob/master/plugins/fx/fx_example/
 The interface can be considered stable.
 There are a few reserved bytes in each struct for future extensions. These should be set to 0.
 
-The following applications can currently load `stfx` plugins:
+The following applications can currently load (and also create) `stfx` plugins:
 
 - `Eureka` software sampler / synth, see [miditracker.org](http://miditracker.org)
 - `Cycle` modular softsynth, see [miditracker.org](http://miditracker.org)
 
-At the moment there are ~100 plugins available.
+There are currently 194 plugins available in this repository (plus an _infinite_ number of Cycle-generated ones).
