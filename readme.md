@@ -152,7 +152,7 @@ see [fx_core](https://github.com/bsp2/stfx/blob/master/plugins/fx/fx_core/fx_cor
 Download [tks-build.zip](http://tkscript.org/files/current/tks-build.zip) and run the `setenv` script for your system, e.g. `. ./setenv_linux.sh`.
 Change to the plugins dir (`cd plugins`) and build them with `m clean; m bin`.
 
-Alternatively, clone the `https://github.com/bsp2/tks` repo (the plugins are located in the `tksampler/plugins/` subdirectory), build it and run the `Synergy` sequencer and `Eureka` DAW, and / or `synergy_replay/` (a light-weight standalone replay with a "C" API that uses STFX for voice plugins and track effects, see [sr.h](https://github.com/bsp2/tks/blob/main/synergy_replay/sr.h)).
+Alternatively, clone the [tks](https://github.com/bsp2/tks) repo (the plugins are located in the [tksampler/plugins](https://github.com/bsp2/tks/tree/main/tksampler/plugins) subdirectory), build it and run the `Synergy` sequencer and `Eureka` DAW, and / or [synergy_replay](https://github.com/bsp2/tks/tree/main/synergy_replay) (a light-weight standalone replay with a "C" API that uses STFX for voice plugins and track effects, see [sr.h](https://github.com/bsp2/tks/blob/main/synergy_replay/sr.h)).
 
 
 ## Status
